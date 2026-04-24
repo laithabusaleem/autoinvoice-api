@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoInvoice API — Automate your invoicing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0d1117;
+        --bg-elevated: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --text-muted: #8b949e;
+        --accent: #2ea043;
+        --accent-dim: #238636;
+        --keyword: #ff7b72;
+        --string: #7ee787;
+        --function: #d2a8ff;
+        --comment: #8b949e;
+        --card: #0d1117;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 0;
+        position: sticky;
+        top: 0;
+        background: rgba(13, 17, 23, 0.92);
+        backdrop-filter: blur(8px);
+        z-index: 10;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .logo {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .logo span {
+        color: var(--accent);
+        font-family: "JetBrains Mono", monospace;
+      }
+      .nav-links {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.9rem;
+      }
+      .nav-links a {
+        color: var(--text-muted);
+      }
+      .nav-links a:hover {
+        color: var(--text);
+      }
+      .hero {
+        padding: 4.5rem 0 3rem;
+        text-align: center;
+      }
+      .hero-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        border: 1px solid var(--border);
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        margin-bottom: 1.25rem;
+      }
+      h1 {
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 1rem;
+        letter-spacing: -0.02em;
+      }
+      .hero p.lead {
+        color: var(--text-muted);
+        max-width: 32rem;
+        margin: 0 auto 2rem;
+        font-size: 1.1rem;
+      }
+      .code-window {
+        max-width: 640px;
+        margin: 0 auto;
+        text-align: left;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+      .code-header {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.6rem 0.85rem;
+        border-bottom: 1px solid var(--border);
+        background: #1c2128;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .dot.r {
+        background: #ff5f57;
+      }
+      .dot.y {
+        background: #febc2e;
+      }
+      .dot.g {
+        background: #28c840;
+      }
+      .code-header span {
+        margin-left: auto;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-family: "JetBrains Mono", monospace;
+      }
+      pre {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.78rem;
+        line-height: 1.7;
+        padding: 1rem 1.1rem 1.15rem;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .k {
+        color: var(--keyword);
+      }
+      .f {
+        color: var(--function);
+      }
+      .s {
+        color: var(--string);
+      }
+      .c {
+        color: var(--comment);
+      }
+      .n {
+        color: #79c0ff;
+      }
+      section {
+        padding: 3.5rem 0;
+        border-top: 1px solid var(--border);
+      }
+      h2 {
+        font-size: 1.5rem;
+        text-align: center;
+        margin-bottom: 0.5rem;
+      }
+      .section-desc {
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 2.5rem;
+        font-size: 0.95rem;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+      }
+      @media (max-width: 900px) {
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .grid-2-pricing {
+          grid-template-columns: 1fr !important;
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.5rem 1.35rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .card:hover {
+        border-color: #484f58;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+      }
+      .card h3 {
+        font-size: 1rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .card h3::before {
+        content: "▸";
+        color: var(--accent);
+        font-size: 0.9rem;
+      }
+      .card p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      .grid-2-pricing {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        align-items: stretch;
+      }
+      .price-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.75rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .price-card.popular {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent-dim);
+      }
+      .price-card .tag {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--bg);
+        background: var(--accent);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+      }
+      .price-card h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+      .price {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .price small {
+        font-size: 0.85rem;
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+      .price-card ul {
+        list-style: none;
+        margin: 1.25rem 0 0;
+        flex: 1;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+      .price-card li {
+        margin-bottom: 0.5rem;
+        padding-left: 1.1rem;
+        position: relative;
+      }
+      .price-card li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-size: 0.75rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.65rem 1.2rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        margin-top: 1.25rem;
+        width: 100%;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #0d1117;
+      }
+      .btn-primary:hover {
+        background: #3fb950;
+      }
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      .btn-ghost:hover {
+        border-color: var(--text-muted);
+        background: rgba(46, 160, 67, 0.08);
+      }
+      .demo-section {
+        background: linear-gradient(180deg, #0d1117 0%, #0f1419 100%);
+      }
+      .demo-panel {
+        max-width: 640px;
+        margin: 0 auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bg-elevated);
+      }
+      .demo-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      .demo-out {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        padding: 1rem 1.1rem;
+        min-height: 200px;
+        max-height: 320px;
+        overflow: auto;
+        color: var(--string);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .demo-out.err {
+        color: var(--keyword);
+      }
+      .demo-out.loading {
+        color: var(--text-muted);
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 2rem 0;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <a class="logo" href="#">
+          <span>Auto</span>Invoice API
+        </a>
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#demo">Demo</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="container">
+        <p class="hero-badge">REST API for modern billing</p>
+        <h1>Automate Your Invoicing in Minutes</h1>
+        <p class="lead">
+          Create, track, and manage invoices with a clean JSON API. VAT, totals, and
+          status workflows built in.
+        </p>
+        <div class="code-window" aria-label="Example API call">
+          <div class="code-header">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+            <span>create-invoice.sh</span>
+          </div>
+          <pre><span class="c"># POST /api/invoices</span>
+<span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">"<span class="n" data-base></span>/api/invoices"</span>, {
+  <span class="n">method</span>: <span class="s">"POST"</span>,
+  <span class="n">headers</span>: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+  <span class="n">body</span>: <span class="f">JSON.stringify</span>({
+    <span class="n">clientName</span>: <span class="s">"Acme Studio"</span>,
+    <span class="n">dueDate</span>: <span class="s">"2026-05-15"</span>,
+    <span class="n">items</span>: [
+      { <span class="n">name</span>: <span class="s">"UI design"</span>, <span class="n">quantity</span>: <span class="n">1</span>, <span class="n">unitPrice</span>: <span class="n">500</span> },
+    ],
+  }),
+});
+<span class="k">const</span> invoice = <span class="k">await</span> res.<span class="f">json</span>();</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Built for how you ship</h2>
+        <p class="section-desc">Everything you need to plug billing into your product or workflow.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>JSON-first API</h3>
+            <p>Predictable resources and clear responses. Integrate in any stack that speaks HTTP.</p>
+          </div>
+          <div class="card">
+            <h3>Auto invoice numbers</h3>
+            <p>Sequential numbers like INV-0001 with no collisions across your test data.</p>
+          </div>
+          <div class="card">
+            <h3>VAT &amp; totals</h3>
+            <p>Line items, subtotals, 15% VAT, and grand totals calculated server-side.</p>
+          </div>
+          <div class="card">
+            <h3>Status pipeline</h3>
+            <p>Move invoices through draft, sent, and paid with a single update call.</p>
+          </div>
+          <div class="card">
+            <h3>Real-time stats</h3>
+            <p>Revenue, paid, and pending counts in one read-only endpoint for dashboards.</p>
+          </div>
+          <div class="card">
+            <h3>Validated input</h3>
+            <p>Server-side checks with clear error messages. Fewer 500s, faster fixes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <h2>Simple pricing</h2>
+        <p class="section-desc">Start free, scale when your volume grows.</p>
+        <div class="grid-2-pricing">
+          <div class="price-card">
+            <h3>Free</h3>
+            <p class="price">$0 <small>/ month</small></p>
+            <ul>
+              <li>Up to 100 invoices</li>
+              <li>REST API access</li>
+              <li>Email support (community)</li>
+            </ul>
+            <button type="button" class="btn btn-ghost" disabled>Current tier (demo)</button>
+          </div>
+          <div class="price-card popular">
+            <span class="tag">Popular</span>
+            <h3>Pro</h3>
+            <p class="price">$29 <small>/ month</small></p>
+            <ul>
+              <li>Unlimited invoices</li>
+              <li>Webhooks &amp; exports</li>
+              <li>Priority email support</li>
+            </ul>
+            <button type="button" class="btn btn-primary" disabled>Coming soon</button>
+          </div>
+          <div class="price-card">
+            <h3>Enterprise</h3>
+            <p class="price">Custom</p>
+            <ul>
+              <li>SSO &amp; audit logs</li>
+              <li>Dedicated success engineer</li>
+              <li>SLA &amp; on-prem options</li>
+            </ul>
+            <button type="button" class="btn btn-ghost" disabled>Contact sales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="demo-section">
+      <div class="container">
+        <h2>Live API demo</h2>
+        <p class="section-desc">
+          Calls your running API at this origin — run <code style="color: #79c0ff">npm start</code> and open this page.
+        </p>
+        <div class="demo-panel">
+          <div class="demo-panel-header">
+            <span>GET /api/invoices/stats</span>
+            <button type="button" class="btn btn-primary" id="try-btn" style="width: auto; margin: 0; padding: 0.45rem 0.9rem; font-size: 0.8rem">
+              Try it
+            </button>
+          </div>
+          <div class="demo-out loading" id="demo-out">Click &quot;Try it&quot; to fetch live stats from the API…</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <p>AutoInvoice API &mdash; a demo project. Not financial or legal advice.</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var base = window.location.origin;
+        var els = document.querySelectorAll("[data-base]");
+        els.forEach(function (el) {
+          el.textContent = base;
+        });
+        var out = document.getElementById("demo-out");
+        var btn = document.getElementById("try-btn");
+        btn.addEventListener("click", function () {
+          out.className = "demo-out loading";
+          out.textContent = "Loading…";
+          fetch(base + "/api/invoices/stats", { method: "GET" })
+            .then(function (r) {
+              if (!r.ok) {
+                return r.text().then(function (t) {
+                  throw new Error("HTTP " + r.status + ": " + t);
+                });
+              }
+              return r.json();
+            })
+            .then(function (data) {
+              out.className = "demo-out";
+              out.textContent = JSON.stringify(data, null, 2);
+            })
+            .catch(function (e) {
+              out.className = "demo-out err";
+              out.textContent =
+                "Error: " + e.message + "\n\nMake sure the server is running (npm start) on this host.";
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
